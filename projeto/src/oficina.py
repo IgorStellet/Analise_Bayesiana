@@ -249,7 +249,7 @@ def style_figure(fig):
         ax.spines[['top','right']].set_visible(False)
 
 
-def draw_clock(ax,model,position=(0.,0.),scale=1.,rotation=0.,color=GOLD,level=1.75,fill=True):
+def draw_clock(ax,model,position=(0.,0.),scale=1.,rotation=0.,color=GOLD,level=1.75,fill=True,ink=None):
     """Desenha o mostrador pela MESMA transformação que deforma a posterior.
 
     Os números e ponteiros orientam a analogia, mas não são dados,
@@ -271,14 +271,14 @@ def draw_clock(ax,model,position=(0.,0.),scale=1.,rotation=0.,color=GOLD,level=1
         t=np.pi/2-tick*2*np.pi/60
         short=.90 if tick%5 else .83
         ax.plot(*transform(level*np.cos(t)*np.array([short,.96]),level*np.sin(t)*np.array([short,.96])),
-                color='#4d5557',lw=(.65 if tick%5 else 1.1),zorder=8)
+                color=('#4d5557' if ink is None else ink),lw=(.65 if tick%5 else 1.1),zorder=8)
     for number in (12,3,6,9):
         t=np.pi/2-(number%12)*2*np.pi/12
         px,py=transform(level*.68*np.cos(t),level*.68*np.sin(t))
-        ax.text(px,py,str(number),ha='center',va='center',fontsize=10*max(.8,scale),color='#344652',fontfamily='DejaVu Serif',zorder=8)
+        ax.text(px,py,str(number),ha='center',va='center',fontsize=10*max(.8,scale),color=('#344652' if ink is None else ink),fontfamily='DejaVu Serif',zorder=8)
     for length,t in ((level*.62,1.1),(level*.43,3.8)):
         radial=np.linspace(0,length,100)
-        ax.plot(*transform(radial*np.cos(t),radial*np.sin(t)),color='#334e59',lw=2.2,zorder=9)  # Até o ponteiro acompanha a dobra; não supomos uma haste rígida.
+        ax.plot(*transform(radial*np.cos(t),radial*np.sin(t)),color=('#334e59' if ink is None else ink),lw=2.2,zorder=9)  # Até o ponteiro acompanha a dobra; não supomos uma haste rígida.
     px,py=transform(0.,0.)
     ax.add_patch(Circle((px,py),.035*scale,color=color,zorder=10))
     return transform
@@ -319,12 +319,10 @@ def cover(destination,with_text=True):
         t=np.linspace(0,2*np.pi,500);x=radius*np.cos(t)
         ax.plot(13.6+.95*x,6.55+.65*radius*np.sin(t)+.22*np.sin(2.5*x),color=TEAL,alpha=alpha,lw=1.1,zorder=4)
     if with_text:
-        ax.text(.78,7.65,'OFICINA VII  /  FISHER → DALI',color=GOLD,fontsize=10,fontweight='bold',va='center',zorder=12)
+        ax.text(.78,7.65,'Oficina visual: DALI (Derivative Approximation for Likelihoods)',color=GOLD,fontsize=10,fontweight='bold',va='center',zorder=12)
         ax.text(.75,6.96,'A persistência da',color=PAPER,fontsize=33,fontfamily='DejaVu Serif',va='top',zorder=12)
         ax.text(.75,6.18,'não gaussianidade',color=PAPER,fontsize=33,fontfamily='DejaVu Serif',va='top',zorder=12)
-        ax.text(.80,5.18,'Relógios de probabilidade. Uma expansão de cada vez.',color='#c5d7d6',fontsize=11,zorder=12)
         ax.text(.80,.30,'IGOR STELLET  ·  ESTATÍSTICA BAYESIANA  ·  2026',color='#dfdacb',fontsize=8,zorder=12)
-        ax.text(15.35,.30,'COMPOSIÇÃO MATEMÁTICA ORIGINAL',color='#e9e1ce',fontsize=7,ha='right',zorder=12)
     destination=Path(destination);destination.parent.mkdir(parents=True,exist_ok=True)
     fig.savefig(destination,dpi=180,facecolor=fig.get_facecolor())
     if destination.suffix=='.png': fig.savefig(destination.with_suffix('.svg'),facecolor=fig.get_facecolor())
@@ -340,23 +338,44 @@ def export_explorer(destination):
     return target
 
 
-def save_animation(model,axes,destination,orders=range(1,17)):
-    """Exporta uma sequência discreta de ordens, sempre com a mesma escala de cor."""
+def save_animation(model,axes,destination,orders=range(1,17),*,center=None,
+                   reference_at_end=True,duration_ms=650,title='Oficina visual: DALI'):
+    """Anima ordens inteiras com seus próprios HPD e a referência ao final.
+
+    A prior, o centro e a escala de cor ficam fixos na sequência. A opção
+    center permite comparar âncoras diferentes do aro em GIFs separados.
+    Não há interpolação que possa sugerir ordens fracionárias do método.
+    """
     import io
+    import json
     import matplotlib.pyplot as plt
     from PIL import Image
-    reference=density(model,axes)
-    center=model.center();frames=[]
-    for order in orders:
-        approx=density(model,axes,order,center)
-        tv=total_variation(reference,approx,axes)
-        fig,axs=plt.subplots(1,2,figsize=(9,4.5),layout='constrained')
-        for ax,pdf,title in zip(axs,(reference,approx),('Modelo completo',f'DALI K={order}  |  TV={tv:.4f}')):
-            draw_density(ax,pdf,axes,title,vmax=reference.max(),contours=True)
-        fig.suptitle('A persistência da não gaussianidade',fontfamily='DejaVu Serif',fontsize=14)
-        style_figure(fig)
-        buffer=io.BytesIO();fig.savefig(buffer,format='png',dpi=95);plt.close(fig)
-        with Image.open(buffer) as image: frames.append(image.convert('RGB').copy())
-    destination=Path(destination);destination.parent.mkdir(parents=True,exist_ok=True)
-    frames[0].save(destination,save_all=True,append_images=frames[1:],duration=850,loop=0)
+    sequence=list(orders)  # Guarda a ordem dos quadros antes de começar a renderização.
+    if not sequence:raise ValueError('Escolha pelo menos uma ordem para a animação.')
+    for order in sequence:_check_order(order)  # Usa somente as ordens implementadas pelo modelo.
+    anchor=model.center() if center is None else np.asarray(center,dtype=float)  # Fixa a mesma âncora para todos os quadros.
+    reference=density(model,axes)  # Mantém a referência na mesma prior e medida dx dy.
+    stages=sequence+([None] if reference_at_end else [])  # Depois da última ordem, mostra o modelo completo.
+    frames=[];durations=[]  # Guarda as imagens e o tempo de exibição de cada quadro.
+    for order in stages:
+        pdf=reference if order is None else density(model,axes,order,anchor)  # Avalia a ordem atual ou a referência final.
+        tv=total_variation(reference,pdf,axes)  # Compara as duas densidades já normalizadas.
+        label='Modelo completo — referência' if order is None else f'DALI K={order}  |  TV={tv:.5f}'
+        fig,ax=plt.subplots(figsize=(5.4,5.8),layout='constrained')  # Mostra uma única imagem mudando, sem um painel fixo ao lado.
+        draw_density(ax,pdf,axes,label,vmax=reference.max(),contours=True)  # Calcula HPD próprios do quadro atual.
+        if model.kind=='ring':
+            ax.plot(*anchor,'o',ms=5,mfc='none',mec=GOLD)  # Identifica a âncora da expansão no aro.
+        if model.kind=='rational':
+            for x in (-model.radius,model.radius):ax.axvline(x,color=GOLD,ls=':',lw=1)  # Marca o raio de convergência sem alterar a densidade.
+        fig.suptitle(title,fontfamily='DejaVu Serif',fontsize=12)  # Identifica a sala e, no aro, a âncora escolhida.
+        style_figure(fig)  # Usa a mesma identidade visual dos painéis estáticos.
+        buffer=io.BytesIO();fig.savefig(buffer,format='png',dpi=100);plt.close(fig)  # Renderiza o quadro e fecha a figura.
+        buffer.seek(0)  # Volta ao começo da imagem antes de entregá-la ao Pillow.
+        with Image.open(buffer) as image:frames.append(image.convert('RGB').copy())  # Conserva o quadro depois de fechar o buffer.
+        durations.append(2000 if order is None else duration_ms)  # Deixa a referência final visível por mais tempo.
+    destination=Path(destination);destination.parent.mkdir(parents=True,exist_ok=True)  # Usa a pasta de figuras já adotada no projeto.
+    metadata=json.dumps(dict(orders=sequence,center=anchor.tolist(),reference_at_end=reference_at_end,
+                             contours='HPD da densidade de cada quadro',probabilities=[.6827,.9545]),ensure_ascii=False)
+    frames[0].save(destination,save_all=True,append_images=frames[1:],duration=durations,loop=0,
+                   disposal=2,comment=metadata.encode('utf-8'))  # Salva uma sequência discreta que termina na referência.
     return destination
