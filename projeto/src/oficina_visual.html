@@ -2,13 +2,20 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>A persistência da não gaussianidade — Oficina VII</title>
+<title>A persistência da não gaussianidade</title>
 <style>
 :root{color-scheme:dark;--bg:#101e2a;--panel:#172a38;--line:#304957;--ink:#f5eddf;--muted:#a5b9bf;--gold:#e9bd76;--teal:#70c4b6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}main{max-width:1440px;margin:auto;padding:38px 30px 24px}header{display:flex;gap:30px;align-items:start;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:24px}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:.18em;text-transform:uppercase}h1{font:clamp(27px,3vw,43px)/1.12 Georgia,serif;margin:12px 0}p{color:var(--muted);max-width:820px;margin:12px 0}.badge{color:var(--teal);border:1px solid var(--line);border-radius:30px;padding:6px 13px;white-space:nowrap;font-size:12px}.workspace{display:grid;grid-template-columns:260px 1fr;gap:25px;margin-top:25px}.controls{background:var(--panel);border:1px solid var(--line);padding:20px;border-radius:12px;align-self:start}label{display:block;font-size:12px;color:var(--muted);margin:15px 0 4px}label:first-child{margin-top:0}select,button{width:100%;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);padding:9px;font:inherit;font-size:13px}input[type=range]{width:100%;accent-color:var(--teal)}output{float:right;color:var(--ink);font-variant-numeric:tabular-nums}button{cursor:pointer;margin-top:10px}.primary{background:var(--teal);color:var(--bg);font-weight:700}button:hover{filter:brightness(1.12)}.check{display:flex;gap:8px;align-items:center;margin-top:10px}.check input{accent-color:var(--teal)}.check label{margin:0}.panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.panel{min-width:0}.panel h2{font-size:14px;font-weight:600;margin:0 0 4px}.panel p{font-size:11px;margin:0 0 10px;min-height:32px}.canvasbox{background:#0e1a24;border:1px solid var(--line);border-radius:9px;overflow:hidden}canvas{display:block;width:100%;height:auto}.axis{font:11px/1.4 ui-monospace,monospace;color:var(--muted);margin-top:7px}.legend{height:6px;background:linear-gradient(90deg,#101e2a,#164756,#2b8d95,#9bd3b6,#fff0c2);margin:10px 0 5px;border-radius:4px}.legend.error{background:linear-gradient(90deg,#467bb5,#101e2a,#edb176)}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:24px}.stat{padding:15px;background:var(--panel);border:1px solid var(--line);border-radius:9px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;font-size:23px;font-weight:500;color:var(--gold);margin-top:4px;font-variant-numeric:tabular-nums}.explanation{border-top:1px solid var(--line);padding-top:17px;margin-top:24px}.explanation p{font-size:13px}.notice{color:var(--gold)!important}details{border-top:1px solid var(--line);margin-top:24px;padding-top:15px}summary{cursor:pointer;color:var(--teal)}code{color:var(--ink)}footer{margin-top:28px;color:var(--muted);font-size:11px}a{color:var(--teal)}@media(max-width:1000px){.workspace{grid-template-columns:210px 1fr}.panels{grid-template-columns:repeat(2,minmax(0,1fr))}.panel:last-child{grid-column:1/-1;max-width:360px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:650px){main{padding:20px 16px}header{display:block}.badge{display:inline-block;margin-top:8px}.workspace{display:block}.controls{margin-bottom:25px}.panels{grid-template-columns:1fr}.panel:last-child{grid-column:auto;max-width:none}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.control-note{font-size:11px;line-height:1.4;margin:9px 0;color:var(--muted)}
+.math-block{overflow-x:auto;margin:14px 0;padding:12px 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel)}
+.math-block math{font-size:1.12em;color:var(--ink)}
+.parameter-scroll{overflow-x:auto}.parameter-table{border-collapse:collapse;width:100%;margin:16px 0;font-size:13px}
+.parameter-table th,.parameter-table td{border-bottom:1px solid var(--line);text-align:left;padding:10px 12px;vertical-align:top}
+.parameter-table th{color:var(--teal)}.parameter-table td:first-child{min-width:150px;color:var(--ink)}.parameter-table td{color:var(--muted)}
 </style>
 </head>
 <body><main>
-<header><div><div class="eyebrow">Oficina VII · Igor Stellet · Fisher → DALI</div><h1>A persistência da<br>não gaussianidade</h1><p>Fisher trouxe a régua. DALI trouxe os pincéis. Escolha a geometria, aumente a ordem e confira se a imagem bonita também aproxima a probabilidade.</p></div><div class="badge">Sem kernel · sem internet · modelos artificiais</div></header>
+<header><div><div class="eyebrow">Igor Stellet · Fisher → DALI</div><h1>A persistência da<br>não gaussianidade</h1></div></header>
 <div class="workspace"><aside class="controls">
 <label for="model">Sala da oficina</label><select id="model"><option value="gaussian">I · O relógio amolece</option><option value="ring">II · O aro sem centro único</option><option value="rational">III · O limite do pincel</option></select>
 <label for="order">Ordem das derivadas K <output id="orderOut"></output></label><input id="order" type="range" min="1" max="16" step="1" value="1">
@@ -18,8 +25,12 @@
 <label for="bend">Curvatura quadrática β <output id="bendOut"></output></label><input id="bend" type="range" min="-.2" max=".2" step=".02" value=".10">
 <label for="radius">Raio de convergência ρ <output id="radiusOut"></output></label><input id="radius" type="range" min=".4" max="1.5" step=".05" value=".72">
 <label for="anchor">Âncora no aro · graus <output id="anchorOut"></output></label><input id="anchor" type="range" min="0" max="360" step="15" value="90">
+<label for="sx"><span id="sxLabel">Incerteza horizontal σx</span> <output id="sxOut"></output></label><input id="sx" type="range" min=".25" max="1.20" step=".01" value=".78">
+<label for="sy"><span id="syLabel">Incerteza vertical σy</span> <output id="syOut"></output></label><input id="sy" type="range" min=".12" max=".80" step=".01" value=".38">
+<label for="tau">Incerteza do dado τ · aro <output id="tauOut"></output></label><input id="tau" type="range" min=".06" max=".45" step=".01" value=".16">
+<p id="noiseNote" class="control-note">No relógio preenchido e no racional, σx e σy são os desvios dos dois dados.</p>
 <label for="resolution">Malha de prévia</label><select id="resolution"><option value="161">161 × 161 · rápida</option><option value="241" selected>241 × 241 · mais fina</option></select>
-<div class="check"><input id="contours" type="checkbox" checked><label for="contours">Contornos HPD da referência</label></div>
+<div class="check"><input id="contours" type="checkbox" checked><label for="contours">Contornos HDI de cada posterior</label></div>
 <button id="play" class="primary">▶ Formar a imagem</button><button id="reset">Restaurar esta sala</button><button id="download">Salvar comparação PNG</button>
 </aside><section>
 <div class="panels"><article class="panel"><h2>01 · Modelo completo</h2><p>A referência usa a função inteira e a mesma prior.</p><div class="canvasbox"><canvas id="exact" width="440" height="480" aria-label="Densidade da posterior exata"></canvas></div><div class="legend"></div><div class="axis">p(x,y): 0 → <span id="maxP"></span><br>x ∈ [−2.2,2.2] · y ∈ [−2.2,2.6]</div></article>
@@ -28,13 +39,41 @@
 <div class="stats"><div class="stat"><small>Variação total 2D</small><strong id="tv"></strong></div><div class="stat"><small>Grau máximo do expoente</small><strong id="degree"></strong></div><div class="stat"><small>Posto de Fisher · 2 parâmetros</small><strong id="rank"></strong></div><div class="stat"><small>Ordem / transição</small><strong id="stage"></strong></div></div>
 <div class="explanation"><p id="explanation"></p><p class="notice" id="notice"></p><p id="status" aria-live="polite"></p></div>
 </section></div>
-<details><summary>O que está sendo calculado?</summary><p>Nos relógios preenchidos, os dados artificiais são d=(0,0), a previsão é μ=(x,y−f(x)) e C=diag(0.78²,0.38²). Na sala I, f(x)=a sen(kx)+βx². Na sala III, f(x)=a x²/(ρ²+x²). No aro, d=1, μ=(x/0.78)²+((y−f(x))/0.38)² e σ=0.16.</p><p>O código expande o resíduo ponderado h=C<sup>−1/2</sup>(μ−d) por grau total, incluindo seu valor no centro. Em ordem K, E<sub>K</sub>=½‖Taylor<sub>K</sub>(h)‖². Uma prior uniforme no retângulo mostrado é aplicada igualmente a todas as ordens. A integração usa pesos positivos de Simpson nos dois eixos; os contornos exibidos são os de 68.27% (contínuo) e 95.45% (tracejado) da referência.</p><p>O controle de transição interpola h<sub>K</sub> e h<sub>K+1</sub> antes do quadrado. Seus valores interiores são uma homotopia ilustrativa, não uma “ordem fracionária” de DALI. O botão de animação mostra as ordens inteiras, sem alterar a função-alvo ou a escala de cor.</p><p>As métricas desta página são prévias na malha escolhida. As tabelas finais do notebook têm seu próprio teste de refinamento. Em sala III, as linhas verticais marcam |x|=ρ; fora desse intervalo o Taylor em x=0 não converge para a função completa.</p></details>
+<details><summary>O que está sendo calculado?</summary>
+<p>Nos relógios preenchidos, os dados artificiais são d=(0,0), a previsão é μ=(x,y−f(x)) e C=diag(σx²,σy²). Na sala I usamos a deformação senoidal; na sala III, a racional:</p>
+<div class="math-block"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>f</mi><mtext>sen</mtext></msub><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>=</mo><mi>a</mi><mi>sin</mi><mrow><mo>(</mo><mi>k</mi><mi>x</mi><mo>)</mo></mrow><mo>+</mo><mi>β</mi><msup><mi>x</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">f_{\rm sen}(x)=a\sin(kx)+\beta x^2</annotation></semantics></math></div><div class="math-block"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>f</mi><mtext>rat</mtext></msub><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>=</mo><mi>a</mi><mfrac><mrow><msup><mi>x</mi><mn>2</mn></msup></mrow><mrow><msup><mi>ρ</mi><mn>2</mn></msup><mo>+</mo><msup><mi>x</mi><mn>2</mn></msup></mrow></mfrac></mrow><annotation encoding="application/x-tex">f_{\rm rat}(x)=a\frac{x^2}{\rho^2+x^2}</annotation></semantics></math></div>
+<p>O resíduo ponderado das salas I e III é o vetor</p>
+<div class="math-block"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>h</mi><mtext>I, III</mtext></msub><mo>=</mo><mrow><mo>(</mo><mtable><mtr><mtd><mfrac><mrow><mi>x</mi></mrow><mrow><msub><mi>σ</mi><mi>x</mi></msub></mrow></mfrac></mtd></mtr><mtr><mtd><mfrac><mrow><mi>y</mi><mo>−</mo><mi>f</mi><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow><mrow><msub><mi>σ</mi><mi>y</mi></msub></mrow></mfrac></mtd></mtr></mtable><mo>)</mo></mrow></mrow><annotation encoding="application/x-tex">h_{\rm I,III}=\begin{pmatrix}x/\sigma_x\\(y-f(x))/\sigma_y\end{pmatrix}</annotation></semantics></math></div>
+<p>No aro, o dado escalar é d=1 e seu desvio é τ. A previsão é a soma dos dois quadrados abaixo; σx e σy definem sua geometria:</p>
+<div class="math-block"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>h</mi><mtext>II</mtext></msub><mo>=</mo><mfrac><mrow><msup><mrow><mo>(</mo><mfrac><mrow><mi>x</mi></mrow><mrow><msub><mi>σ</mi><mi>x</mi></msub></mrow></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo>(</mo><mfrac><mrow><mi>y</mi><mo>−</mo><msub><mi>f</mi><mtext>sen</mtext></msub><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow><mrow><msub><mi>σ</mi><mi>y</mi></msub></mrow></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mo>−</mo><mn>1</mn></mrow><mrow><mi>τ</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">h_{\rm II}=\frac{(x/\sigma_x)^2+([y-f_{\rm sen}(x)]/\sigma_y)^2-1}{\tau}</annotation></semantics></math></div>
+<p>O centro da expansão do aro é escolhido pelo ângulo φ. Ele permanece sobre a curva de máximos do modelo completo:</p>
+<div class="math-block"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>θ</mi><mn>0</mn></msub><mrow><mo>(</mo><mi>φ</mi><mo>)</mo></mrow><mo>=</mo><mrow><mo>(</mo><msub><mi>σ</mi><mi>x</mi></msub><mi>cos</mi><mrow><mo>(</mo><mi>φ</mi><mo>)</mo></mrow><mo>,</mo><msub><mi>f</mi><mtext>sen</mtext></msub><mrow><mo>(</mo><msub><mi>σ</mi><mi>x</mi></msub><mi>cos</mi><mrow><mo>(</mo><mi>φ</mi><mo>)</mo></mrow><mo>)</mo></mrow><mo>+</mo><msub><mi>σ</mi><mi>y</mi></msub><mi>sin</mi><mrow><mo>(</mo><mi>φ</mi><mo>)</mo></mrow><mo>)</mo></mrow></mrow><annotation encoding="application/x-tex">\theta_0(\phi)=(\sigma_x\cos\phi, f_{\rm sen}(\sigma_x\cos\phi)+\sigma_y\sin\phi)</annotation></semantics></math></div>
+<p>O código expande o resíduo ponderado por grau total, incluindo o valor no centro. Em ordem K, calculamos o quadrado completo e normalizamos na mesma caixa Ω=[−2.2,2.2]×[−2.2,2.6]:</p>
+<div class="math-block"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>E</mi><mi>K</mi></msub><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><msup><mrow><mo>‖</mo><msub><mi>h</mi><mi>K</mi></msub><mo>‖</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">E_K=\frac12\lVert h_K\rVert^2</annotation></semantics></math></div><div class="math-block"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>p</mi><mi>K</mi></msub><mo>=</mo><mfrac><mrow><msup><mi>e</mi><mrow><mo>−</mo><msub><mi>E</mi><mi>K</mi></msub></mrow></msup></mrow><mrow><msub><mo>∫</mo><mi>Ω</mi></msub><msup><mi>e</mi><mrow><mo>−</mo><msub><mi>E</mi><mi>K</mi></msub></mrow></msup><mi>d</mi><mi>x</mi><mi>d</mi><mi>y</mi></mrow></mfrac><mo>,</mo><mspace width="0.5em"></mspace><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow><mo>∈</mo><mi>Ω</mi></mrow><annotation encoding="application/x-tex">p_K=\frac{e^{-E_K}}{\int_\Omega e^{-E_K}\,dx\,dy},\quad (x,y)\in\Omega</annotation></semantics></math></div>
+<p>A referência usa h completo. Os contornos HDI são calculados separadamente para cada posterior normalizada: no painel 01 pertencem à referência; no painel 02, à aproximação atual. Eles delimitam regiões de 68,27% e 95,45%. O painel 03 é uma diferença de densidades e não recebe contornos de probabilidade.</p>
+<div class="parameter-scroll"><table class="parameter-table"><thead><tr><th>Parâmetro ou controle</th><th>O que modifica</th></tr></thead><tbody>
+<tr><td>a · intensidade</td><td>Altura da senoide nas salas I e II, ou da deformação racional na sala III.</td></tr>
+<tr><td>k · frequência</td><td>Número de dobras senoidais no intervalo mostrado. Não atua na sala III.</td></tr>
+<tr><td>β · curvatura</td><td>Termo quadrático βx²; seu sinal escolhe o sentido da curvatura nas salas I e II.</td></tr>
+<tr><td>ρ · raio</td><td>Escala da função racional e raio de convergência de seu Taylor em x=0.</td></tr>
+<tr><td>σx e σy</td><td>Desvios dos dois dados nas salas I e III: aumentá-los alarga a região permitida. No aro, são escalas da geometria do modelo.</td></tr>
+<tr><td>τ · desvio do dado</td><td>Incerteza do dado escalar na sala II. Aumentá-la engrossa a região de probabilidade ao redor do aro.</td></tr>
+<tr><td>φ · âncora</td><td>Centro de expansão do aro. Muda a aproximação local, mantendo o mesmo alvo.</td></tr>
+<tr><td>K · ordem</td><td>Maior ordem derivativa conservada no modelo. O grau do expoente pode chegar a 2K.</td></tr>
+<tr><td>λ · transição</td><td>Interpola h_K e h_(K+1) antes do quadrado, como na fórmula abaixo.</td></tr>
+<tr><td>Malha</td><td>Resolução numérica das imagens, da TV e dos contornos. Não altera as funções do modelo.</td></tr>
+</tbody></table></div>
+<p>O controle de transição interpola os resíduos antes do quadrado:</p>
+<div class="math-block"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>h</mi><mrow><mi>K</mi><mo>,</mo><mi>λ</mi></mrow></msub><mo>=</mo><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo>)</mo></mrow><msub><mi>h</mi><mi>K</mi></msub><mo>+</mo><mi>λ</mi><msub><mi>h</mi><mrow><mi>K</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">h_{K,\lambda}=(1-\lambda)h_K+\lambda h_{K+1}</annotation></semantics></math></div>
+<p>Seus valores interiores são uma transição ilustrativa, não uma ordem fracionária de DALI. O botão de animação percorre as ordens inteiras sem mudar a função-alvo durante a sequência. Os três painéis usam sempre as mesmas incertezas atuais; referência e DALI compartilham a escala de cor.</p>
+<p>As métricas são prévias na malha escolhida. Na sala III, as linhas verticais marcam |x|=ρ; fora desse intervalo, o Taylor em zero não converge para a função completa.</p>
+</details>
 <footer>Inspiração: <a href="https://www.moma.org/collection/works/79018/" target="_blank" rel="noopener">A Persistência da Memória · Dalí · 1931</a>. Estas figuras são construções probabilísticas do projeto. Nenhuma imagem de museu é carregada por esta página.</footer>
 </main>
 <script>
 'use strict';
 // A matemática é a mesma de src/oficina.py; não há bibliotecas externas.
-const $=id=>document.getElementById(id), SX=.78,SY=.38,TAU=.16;
+const $=id=>document.getElementById(id), SX=.78,SY=.38,TAU=.16;  // Valores padrão dos controles, não constantes dos experimentos.
 const XMIN=-2.2,XMAX=2.2,YMIN=-2.2,YMAX=2.6;
 let timer=null,frameData=null,scheduled=false;
 function warp(x,s){return s.kind==='rational'?s.a*x*x/(s.rho*s.rho+x*x):s.a*Math.sin(s.k*x)+s.b*x*x;}
@@ -53,14 +92,15 @@ function warpCoefficients(x0,K,s){
   return f;
 }
 function series(K,c,s){
+  s={sx:SX,sy:SY,tau:TAU,...s};  // Permite usar as mesmas funções com os valores padrão ou os controles atuais.
   // Monta a série do resíduo ponderado. Cada termo é [potência x, potência y, coeficiente].
   const f=warpCoefficients(c[0],K,s);
-  const first=[[0,0,c[0]/SX],[1,0,1/SX]],second=f.map((v,n)=>[n,0,-v/SY]);second[0][2]+=c[1]/SY;second.push([0,1,1/SY]);
+  const first=[[0,0,c[0]/s.sx],[1,0,1/s.sx]],second=f.map((v,n)=>[n,0,-v/s.sy]);second[0][2]+=c[1]/s.sy;second.push([0,1,1/s.sy]);
   if(s.kind!=='ring')return [first,second];
   const result=new Map();  // No aro, os produtos também geram derivadas mistas.
   for(const component of [first,second])for(const [a,b,u] of component)for(const [d,e,v] of component){if(a+b+d+e<=K){let key=(a+d)+','+(b+e);result.set(key,(result.get(key)||0)+u*v);}}
   result.set('0,0',(result.get('0,0')||0)-1);
-  return [Array.from(result,([key,v])=>[...key.split(',').map(Number),v/TAU])];
+  return [Array.from(result,([key,v])=>[...key.split(',').map(Number),v/s.tau])];
 }
 function coefficientInY(component,dx){
   // Reúne termos em 1, delta y e delta y² para reutilizá-los em toda uma coluna.
@@ -80,16 +120,17 @@ function hpd(values,weights,step,prob){
   return 0;
 }
 function fields(s){
+  s={sx:SX,sy:SY,tau:TAU,...s};  // Usa as incertezas e escalas da comparação atual.
   // Constrói referência e aproximação com os mesmos limites, e mede a TV antes de desenhar.
   const N=s.N,xx=Array.from({length:N},(_,i)=>XMIN+i*(XMAX-XMIN)/(N-1)),yy=Array.from({length:N},(_,j)=>YMIN+j*(YMAX-YMIN)/(N-1));
   const weights=Array.from({length:N},(_,i)=>i===0||i===N-1?1:(i%2?4:2));
   const step=(XMAX-XMIN)*(YMAX-YMIN)/(9*(N-1)*(N-1));
-  const angle=s.angle*Math.PI/180,c=s.kind==='ring'?[SX*Math.cos(angle),0]:[0,0];if(s.kind==='ring')c[1]=warp(c[0],s)+SY*Math.sin(angle);
+  const angle=s.angle*Math.PI/180,c=s.kind==='ring'?[s.sx*Math.cos(angle),0]:[0,0];if(s.kind==='ring')c[1]=warp(c[0],s)+s.sy*Math.sin(angle);
   const exact=new Float64Array(N*N),approx=new Float64Array(N*N),coeff=series(s.K,c,s),next=s.mix?series(s.K+1,c,s):coeff;
   for(let i=0;i<N;i++){
     const x=xx[i],f=warp(x,s),v=coeff.map(a=>coefficientInY(a,x-c[0])),w=next.map(a=>coefficientInY(a,x-c[0]));
     for(let j=0;j<N;j++){
-      let ux=x/SX,uy=(yy[j]-f)/SY,energy=s.kind==='ring'?Math.pow((ux*ux+uy*uy-1)/TAU,2)/2:(ux*ux+uy*uy)/2;
+      let ux=x/s.sx,uy=(yy[j]-f)/s.sy,energy=s.kind==='ring'?Math.pow((ux*ux+uy*uy-1)/s.tau,2)/2:(ux*ux+uy*uy)/2;
       exact[j*N+i]=Math.exp(-energy);let e=0;
       for(let k=0;k<v.length;k++){let r=(1-s.mix)*valueInY(v[k],yy[j]-c[1])+s.mix*valueInY(w[k],yy[j]-c[1]);e+=r*r/2;}
       approx[j*N+i]=Math.exp(-e);
@@ -97,8 +138,9 @@ function fields(s){
   }
   const z=normalize(exact,weights,step),zK=normalize(approx,weights,step),error=new Float64Array(N*N);let tv=0,max=0,maxError=0;  // Cada alvo precisa do próprio normalizador.
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){let id=j*N+i;error[id]=approx[id]-exact[id];tv+=weights[i]*weights[j]*Math.abs(error[id])*step/2;max=Math.max(max,exact[id]);maxError=Math.max(maxError,Math.abs(error[id]));}
-  const levels=[.6827,.9545].map(p=>hpd(exact,weights,step,p));
-  return {s,c,exact,approx,error,tv,max,maxError,z,zK,levels,xx,yy};
+  const levels=[.6827,.9545].map(p=>hpd(exact,weights,step,p));  // HDI da referência, com seu normalizador.
+  const approxLevels=[.6827,.9545].map(p=>hpd(approx,weights,step,p));  // HDI da aproximação atual, com seu próprio normalizador.
+  return {s,c,exact,approx,error,tv,max,maxError,z,zK,levels,approxLevels,xx,yy};
 }
 const colors=[[16,30,42],[22,71,86],[43,141,149],[155,211,182],[255,240,194]];
 function sequential(t){t=Math.max(0,Math.min(1,t))*(colors.length-1);const i=Math.min(colors.length-2,Math.floor(t)),q=t-i;return colors[i].map((v,k)=>Math.round(v+(colors[i+1][k]-v)*q));}
@@ -122,7 +164,10 @@ function renderCanvas(id,values,data,isError=false){
   const sctx=small.getContext('2d'),pixels=sctx.createImageData(N,N),scale=isError?(data.maxError||1):data.max;
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){const color=isError?diverging(values[j*N+i]/scale):sequential(values[j*N+i]/scale),p=((N-1-j)*N+i)*4;pixels.data.set([...color,255],p);}
   sctx.putImageData(pixels,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(small,0,0,canvas.width,canvas.height);
-  if($('contours').checked)contours(ctx,canvas,data.exact,data.levels,N);
+  if($('contours').checked&&!isError){
+    const levels=id==='approx'?data.approxLevels:data.levels;  // Escolhe os limiares da densidade desenhada neste painel.
+    contours(ctx,canvas,values,levels,N);  // O painel de diferença não é uma posterior e não recebe contornos HDI.
+  }
   if(data.s.kind==='rational'){
     ctx.strokeStyle='rgba(233,189,118,.7)';ctx.setLineDash([3,5]);
     for(const x of [-data.s.rho,data.s.rho]){let [cx]=canvasPoint(x,0,canvas);ctx.beginPath();ctx.moveTo(cx,0);ctx.lineTo(cx,canvas.height);ctx.stroke();}ctx.setLineDash([]);
@@ -131,12 +176,16 @@ function renderCanvas(id,values,data,isError=false){
     const [x,y]=canvasPoint(...data.c,canvas);ctx.beginPath();ctx.arc(x,y,5,0,2*Math.PI);ctx.strokeStyle='#e9bd76';ctx.lineWidth=2;ctx.stroke();
   }
 }
-function settings(){return {kind:$('model').value,K:+$('order').value,mix:+$('blend').value,a:+$('amplitude').value,b:+$('bend').value,k:+$('frequency').value,rho:+$('radius').value,angle:+$('anchor').value,N:+$('resolution').value};}
+function settings(){return {kind:$('model').value,K:+$('order').value,mix:+$('blend').value,a:+$('amplitude').value,b:+$('bend').value,k:+$('frequency').value,rho:+$('radius').value,angle:+$('anchor').value,sx:+$('sx').value,sy:+$('sy').value,tau:+$('tau').value,N:+$('resolution').value};}
 function render(){
   // Atualiza números e figuras juntos para que os controles não deixem métricas antigas na tela.
   scheduled=false;if(+$('order').value===16)$('blend').value=0;const s=settings(),start=performance.now();$('blend').disabled=s.K===16;
-  for(const id of ['order','blend','amplitude','frequency','bend','radius','anchor'])$(id+'Out').textContent=$(id).value;
+  for(const id of ['order','blend','amplitude','frequency','bend','radius','anchor','sx','sy','tau'])$(id+'Out').textContent=$(id).value;
   $('anchor').disabled=s.kind!=='ring';$('radius').disabled=s.kind!=='rational';$('frequency').disabled=s.kind==='rational';$('bend').disabled=s.kind==='rational';
+  $('tau').disabled=s.kind!=='ring';  // Tau é o desvio do dado escalar apenas no aro.
+  $('sxLabel').textContent=s.kind==='ring'?'Escala horizontal σx':'Incerteza horizontal σx';
+  $('syLabel').textContent=s.kind==='ring'?'Escala vertical σy':'Incerteza vertical σy';
+  $('noiseNote').textContent=s.kind==='ring'?'No aro, σx e σy definem a geometria; τ é o desvio do dado escalar d=1.':'No relógio preenchido e no racional, σx e σy são os desvios dos dois dados.';
   const data=fields(s);frameData=data;
   renderCanvas('exact',data.exact,data);renderCanvas('approx',data.approx,data);renderCanvas('error',data.error,data,true);
   $('maxP').textContent=data.max.toFixed(3);$('maxError').textContent=data.maxError.toFixed(3);$('tv').textContent=data.tv.toFixed(5);
@@ -153,11 +202,11 @@ function requestRender(){if(!scheduled){scheduled=true;requestAnimationFrame(ren
 function stop(){if(timer)clearInterval(timer);timer=null;$('play').textContent='▶ Formar a imagem';}
 for(const input of document.querySelectorAll('input,select'))input.addEventListener('input',()=>{if(input.id==='order'||input.id==='blend')stop();requestRender();});
 $('play').addEventListener('click',()=>{if(timer){stop();return;}$('blend').value=0;$('order').value=1;render();$('play').textContent='❚❚ Pausar';timer=setInterval(()=>{if(+$('order').value>=16){stop();return;}$('order').value=+$('order').value+1;render();},950);});
-$('reset').addEventListener('click',()=>{stop();for(const [id,value] of Object.entries({order:1,blend:0,amplitude:.72,frequency:2.35,bend:.10,radius:.72,anchor:90,resolution:241}))$(id).value=value;$('contours').checked=true;render();});
+$('reset').addEventListener('click',()=>{stop();for(const [id,value] of Object.entries({order:1,blend:0,amplitude:.72,frequency:2.35,bend:.10,radius:.72,anchor:90,sx:.78,sy:.38,tau:.16,resolution:241}))$(id).value=value;$('contours').checked=true;render();});
 $('download').addEventListener('click',()=>{
   const canvas=document.createElement('canvas');canvas.width=1380;canvas.height=590;const ctx=canvas.getContext('2d');ctx.fillStyle='#101e2a';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#f5eddf';ctx.font='22px Georgia';ctx.fillText('A persistência da não gaussianidade',20,30);
   ['exact','approx','error'].forEach((id,i)=>{ctx.font='13px system-ui';ctx.fillText(['Modelo completo',$('approxTitle').textContent,'Diferença de densidades'][i],20+i*455,60);ctx.drawImage($(id),20+i*455,77,440,480);});
-  ctx.font='12px system-ui';ctx.fillStyle='#e9bd76';ctx.fillText(`Modelo ${frameData.s.kind} · K=${frameData.s.K} · transição=${frameData.s.mix} · TV=${frameData.tv.toFixed(5)} · prior dx dy no retângulo declarado`,20,580);
+  ctx.font='12px system-ui';ctx.fillStyle='#e9bd76';ctx.fillText(`Modelo ${frameData.s.kind} · K=${frameData.s.K} · transição=${frameData.s.mix} · σx=${frameData.s.sx} · σy=${frameData.s.sy} · τ=${frameData.s.tau} · TV=${frameData.tv.toFixed(5)} · prior dx dy no retângulo declarado`,20,580);
   const link=document.createElement('a');link.download='oficina_dali_comparacao.png';link.href=canvas.toDataURL('image/png');link.click();
 });
 // A função é exposta para conferir a matemática da página contra o módulo Python.
