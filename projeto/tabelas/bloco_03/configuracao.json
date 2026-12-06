@@ -1,0 +1,33 @@
+{
+  "github_base": "cc95c92b4cae65411f3e8214c3d8bd94926ad567",
+  "sn_covariance": "Union 2.1 full with systematics",
+  "bao_release": "BOSS DR12 consensus BAO-only post-reconstruction",
+  "parameter_order": [
+    "Omega_m",
+    "w",
+    "B"
+  ],
+  "B_definition": "H0 * rd / rd_fid",
+  "rd_fid_Mpc": 147.78,
+  "bounds": [
+    [
+      0.005,
+      0.995
+    ],
+    [
+      -4.5,
+      -0.2
+    ],
+    [
+      40.0,
+      100.0
+    ]
+  ],
+  "grid_shape": [
+    161,
+    241,
+    181
+  ],
+  "distance_quadrature": 48,
+  "cross_dataset_error_covariance": "assumed zero; internal full matrices retained"
+}

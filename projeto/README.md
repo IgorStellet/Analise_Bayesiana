@@ -10,7 +10,7 @@ Neste projeto, estudamos como DALI estende a aproximação de Fisher, quais não
 
 O [notebook principal](projeto_dali.ipynb) reúne as hipóteses, deduções, aplicações, resultados e referências. Este README apresenta a organização dos arquivos e como executar o projeto.
 
-![Capa do projeto](figuras/bloco_07/capa_oficina_dali.png)
+![Capa do projeto](figuras/bloco_05/capa_oficina_dali.png)
 
 Figura desenvolvida ao longo do projeto! 
 
@@ -33,16 +33,13 @@ Mantenha as pastas `src/` e `data/` junto do notebook. Os blocos observacionais 
 
 | Bloco | Conteúdo |
 |---|---|
-| **0** | Leitura, execução e convenções. |
-| **1** | Modelo probabilístico, likelihood, priors e geometria de Fisher. |
-| **2** | Construção e hipóteses da hierarquia de DALI. |
-| **3** | Exemplos controlados, parametrização e modos espúrios. |
-| **4** | Aplicação à Lista 3: marginais, cortes e não gaussianidades. |
-| **5** | Supernovas Union2.1, calibração e comparação das aproximações. |
-| **6** | BAO de BOSS DR12 e combinação com supernovas. |
-| **7** | Oficina visual inspirada em Dalí e exploração interativa. |
-| **8** | Precisão, custo computacional, grid e MCMC. |
-| **9** | Síntese dos resultados e referências por bloco. |
+| **0** | Método de Fisher, exemplo e aplicação. Introdução a modelos aproximativos. |
+| **1** | Método de DALI, teoria, exemplos e falhas do método. |
+| **2** | Aplicação: Método de DALI com dados de supernovas, reproduzindo artigo. |
+| **3** | Aplicação: Juntando dados de supernovas com BAO. |
+| **4** | Custos computacionais do método. |
+| **5** | Oficinal visual (inspirado nos quadros de DALI). |
+| **--** | Referências. |
 
 ## Arquivos e pastas
 
@@ -78,8 +75,7 @@ Para repetir a conferência dos imports ou executar os testes científicos, a pa
 .venv/bin/python -m unittest discover -s projeto/tests -v
 ```
 
-Os testes verificam propriedades analíticas e numéricas; as figuras e interpretações permanecem no notebook. Os requisitos indicam versões mínimas, e as versões utilizadas nas análises estão registradas com suas saídas.
+A [oficina visual em HTML](figuras/bloco_05/oficina_visual.html) pode ser abertamente direta do nevagador ao baixar o projeto. As referências utilizadas estão todas ao final do notebook principal.
 
-A [oficina visual em HTML](figuras/bloco_07/oficina_visual.html) também pode ser baixada e aberta diretamente no navegador, sem kernel. As referências científicas e os créditos artísticos estão no Bloco 9 do notebook.
-
-![Tirinha](figuras/bloco_09/good_science.png)
+Caso ainda tenha dúvidas sobre como escolher uma prior, siga essa ideia:
+![Tirinha](figuras/referencias/good_science.png)

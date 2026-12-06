@@ -1,0 +1,70 @@
+{
+  "seed": 2026,
+  "steps": 40000,
+  "warmup": 6000,
+  "bounds": [
+    [
+      0.005,
+      0.995
+    ],
+    [
+      -4.5,
+      -0.2
+    ],
+    [
+      40.0,
+      100.0
+    ]
+  ],
+  "center": [
+    0.3789479598977311,
+    -1.286068254528175,
+    68.75486369788338
+  ],
+  "preparation_seconds": {
+    "1": 0.004728996249923512,
+    "2": 0.007176256749971799,
+    "3": 0.037988092999512446,
+    "4": 0.08820655499948771
+  },
+  "complete_seconds_per_point": 0.00024286671428594024,
+  "dali_seconds_per_point": {
+    "1": 4.7075027217199546e-06,
+    "2": 5.230522580654172e-06,
+    "3": 5.792523722606474e-06,
+    "4": 6.832464881275276e-06
+  },
+  "break_even_d4": 373.7023555774885,
+  "reference_grid_seconds": 25.43032749700069,
+  "mcmc": [
+    {
+      "Rota / alvo": "Completa",
+      "Preparo comum [s]": 0.06075274599788827,
+      "Preparo D4 [s]": 0.0,
+      "Cadeias [s]": 43.343292737999946,
+      "Total [s]": 43.404045483997834,
+      "Menor ESS": 1397.426615354581,
+      "ESS / segundo": 32.19576884532072,
+      "Maior Rhat": 1.0022669121166683
+    },
+    {
+      "Rota / alvo": "D4",
+      "Preparo comum [s]": 0.06075274599788827,
+      "Preparo D4 [s]": 0.08820655499948771,
+      "Cadeias [s]": 2.8719511019990023,
+      "Total [s]": 3.0209104029963783,
+      "Menor ESS": 1654.978910418869,
+      "ESS / segundo": 547.841110672243,
+      "Maior Rhat": 1.0009485845014878
+    }
+  ],
+  "tv_cosmological_plane": 0.004865750771170983,
+  "python": "3.11.15",
+  "numpy": "2.4.6",
+  "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "threads": {
+    "OPENBLAS_NUM_THREADS": null,
+    "OMP_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null
+  }
+}
