@@ -6,7 +6,7 @@ O repositório foi pensado para cobrir as seguintes etapas do curso:
 
 1. **Estudos dos slides e aulas práticas**: reproduzdir exemplos, explorar os conceitos e discutir suas hipóteses, sua matemática e sua intepretação física, sempre deixando claro tudo que está sendo construído. Quero desenvolver, futuramente, esses notebooks como um material mais fluido e didático, para acompanhar as aulas sequenciamente e servir como um estudo iterativo para quem está vendo a disciplina com partes "hands-on" e exemplos de todos os conceitos abordados;
 2. **Listas de exercício**: reune as questões de cada uma das 3 listas de exercícios da disciplina, com cálculos, gráficos e discussões mais profundas e mais bem explicadas do que os notebooks das aulas, visando explorar o máximo de cada questão. As resoluções escritas no Overleaf estão mais completar em discussão, complementando o código feito nos notebooks que tem um carater mais computacional por si sí
-3. **Projeto final**: Método de DALI e sua aproximação, discutindo suas vantagens, limitações e aplicações. No momento o projeto ainda será desenvolvido
+3. **Projeto final**: Método de DALI e sua aproximação, discutindo suas vantagens, limitações e aplicações. 
 
 Os notebooks dos slides e das listas encontram-se na pasta notebooks. O projeto encontra-se na pasta projeto. Nessa última, está incluido os arquivos .py com funções que serão utilizadas de forma recorrente para construir os gráficos e imagens, isso é essencial para o projeto, mas ajudará também para estudos futuros, por tratarem-se de funções mais genéricas que podem ser reutilizadas e são recorrentes em qualquer estudo.
 
